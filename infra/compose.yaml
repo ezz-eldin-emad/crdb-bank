@@ -1,0 +1,66 @@
+services:
+  cockroach1:
+    image: cockroachdb/cockroach:v23.1.30
+    command:
+      - start
+      - --insecure
+      - --join=cockroach1,cockroach2,cockroach3
+      - --listen-addr=0.0.0.0:26257
+      - --advertise-addr=cockroach1:26257
+      - --http-addr=0.0.0.0:8080
+      - --store=/cockroach/cockroach-data
+    ports:
+      - "26257:26257"
+      - "8080:8080"
+    volumes:
+      - cockroach1-data:/cockroach/cockroach-data
+    networks:
+      - crdb
+    restart: unless-stopped
+
+  cockroach2:
+    image: cockroachdb/cockroach:v23.1.30
+    command:
+      - start
+      - --insecure
+      - --join=cockroach1,cockroach2,cockroach3
+      - --listen-addr=0.0.0.0:26257
+      - --advertise-addr=cockroach2:26257
+      - --http-addr=0.0.0.0:8080
+      - --store=/cockroach/cockroach-data
+    ports:
+      - "26258:26257"
+      - "8081:8080"
+    volumes:
+      - cockroach2-data:/cockroach/cockroach-data
+    networks:
+      - crdb
+    restart: unless-stopped
+
+  cockroach3:
+    image: cockroachdb/cockroach:v23.1.30
+    command:
+      - start
+      - --insecure
+      - --join=cockroach1,cockroach2,cockroach3
+      - --listen-addr=0.0.0.0:26257
+      - --advertise-addr=cockroach3:26257
+      - --http-addr=0.0.0.0:8080
+      - --store=/cockroach/cockroach-data
+    ports:
+      - "26259:26257"
+      - "8082:8080"
+    volumes:
+      - cockroach3-data:/cockroach/cockroach-data
+    networks:
+      - crdb
+    restart: unless-stopped
+
+networks:
+  crdb:
+    driver: bridge
+
+volumes:
+  cockroach1-data:
+  cockroach2-data:
+  cockroach3-data:

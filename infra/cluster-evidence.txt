@@ -1,0 +1,31 @@
+CockroachDB cluster verification evidence
+Captured: 2026-12-12T17:22:51+02:00 (Africa/Cairo)
+Definition: infra/compose.yaml
+Runtime: Rootless Podman 6.2.1 with Docker Compose v2.39.4 provider
+Image: cockroachdb/cockroach:v23.1.30
+Cluster: 3 nodes, insecure mode, published SQL ports 26257, 26258, 26259
+Data stores: Separate Compose named volumes (infra_cockroach1-data, infra_cockroach2-data, infra_cockroach3-data)
+
+Compose status after node 2 restart:
+NAME                 IMAGE                                      STATUS
+infra-cockroach1-1   docker.io/cockroachdb/cockroach:v23.1.30   Up
+infra-cockroach2-1   docker.io/cockroachdb/cockroach:v23.1.30   Up
+infra-cockroach3-1   docker.io/cockroachdb/cockroach:v23.1.30   Up
+
+Final CockroachDB node status:
+id  address           build     is_available  is_live
+1   cockroach1:26257  v23.1.30  true          true
+2   cockroach2:26257  v23.1.30  true          true
+3   cockroach3:26257  v23.1.30  true          true
+
+SQL connection check on each published application address:
+localhost:26257 -> SELECT version(), 1 AS reachable; v23.1.30, reachable=1
+localhost:26258 -> SELECT version(), 1 AS reachable; v23.1.30, reachable=1
+localhost:26259 -> SELECT version(), 1 AS reachable; v23.1.30, reachable=1
+
+Single-node failure and recovery:
+- Stopped Compose service cockroach2 (published SQL port 26258).
+- While it was stopped, SELECT 1 succeeded through nodes 1 and 3.
+- Node status during the stop showed nodes 1 and 3 is_live=true and node 2 is_live=false.
+- Restarted the Compose service with its existing named data volume.
+- Final status showed all three nodes is_available=true and is_live=true.
