@@ -1,4 +1,4 @@
-"""Database connection, failover and transaction retry (Section 3)."""
+"""Connection, failover and retry (Section 3)."""
 
 import os
 import random
@@ -13,24 +13,18 @@ DEFAULT_DSN = (
     "localhost:26259/bank?sslmode=disable"
 )
 MAX_ATTEMPTS = 10
-BASE_DELAY = 0.05  # seconds
-MAX_DELAY = 2.0
 
-# Errors worth retrying with a fresh connection and a fresh transaction:
-# serialization conflicts, deadlocks, and lost connections (on the next
-# attempt libpq fails over to the next live host in the DSN).
-RETRYABLE_ERRORS = (
+# Errors that are worth retrying with a fresh connection.
+RETRYABLE = (
     psycopg.errors.SerializationFailure,
     psycopg.errors.DeadlockDetected,
     psycopg.OperationalError,
 )
 
-# Simple counters, read by tests/reporting (Section 5).
 retry_stats = {"attempts": 0, "retries": 0, "successes": 0}
 
 
 def connect():
-    """Open a new connection to the cluster (first live host wins)."""
     return psycopg.connect(
         os.environ.get("CRDB_DSN", DEFAULT_DSN),
         row_factory=dict_row,
@@ -40,35 +34,28 @@ def connect():
     )
 
 
-def run_tx(fn, max_attempts=MAX_ATTEMPTS):
-    """Run ``fn(conn)`` inside one transaction and return its result.
-
-    The whole transaction is retried on serialization conflicts, deadlocks
-    and connection loss, with exponential backoff (50ms doubling to a 2s cap,
-    plus a small jitter) up to ``max_attempts`` attempts. Each attempt uses
-    a fresh connection, so a lost node fails over to the next host in the
-    DSN. Any other error (permanent/business errors) propagates at once.
-    """
-    delay = BASE_DELAY
-    for attempt in range(1, max_attempts + 1):
+def run_tx(fn):
+    """Run fn(conn) in one transaction, retrying the whole thing on
+    serialization conflicts, deadlocks and lost connections (fresh
+    connection each attempt, so it fails over to the next host).
+    Backoff: 50ms doubling to 2s (+ jitter), up to 10 attempts."""
+    delay = 0.05
+    for attempt in range(1, MAX_ATTEMPTS + 1):
         retry_stats["attempts"] += 1
         conn = None
         try:
             conn = connect()
             with conn.transaction():
                 result = fn(conn)
-        except RETRYABLE_ERRORS as exc:
-            if attempt == max_attempts:
+        except RETRYABLE as exc:
+            if attempt == MAX_ATTEMPTS:
                 raise
             retry_stats["retries"] += 1
             wait = delay + random.uniform(0, delay * 0.25)
-            print(
-                f"[retry] attempt {attempt} failed ({type(exc).__name__});"
-                f" retrying in {wait:.2f}s",
-                file=sys.stderr,
-            )
+            print(f"[retry] attempt {attempt} ({type(exc).__name__}), "
+                  f"retrying in {wait:.2f}s", file=sys.stderr)
             time.sleep(wait)
-            delay = min(delay * 2, MAX_DELAY)
+            delay = min(delay * 2, 2.0)
         else:
             retry_stats["successes"] += 1
             return result
