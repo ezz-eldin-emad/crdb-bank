@@ -1,6 +1,7 @@
 """Banking operations built on the Section 3 transaction and idempotency APIs."""
 
 from decimal import Decimal, InvalidOperation
+from uuid import UUID
 
 from app.db import run_tx
 from app.idempotency import IdempotencyConflict, claim_or_get, new_key
@@ -20,6 +21,11 @@ def _amount(value):
     if amount.as_tuple().exponent < -4 or amount >= Decimal("1e15"):
         raise BankingError("amount supports at most 15 integer and 4 fractional digits")
     return amount
+
+
+def _uuid(value):
+    """Normalize an account id (str or UUID) to a UUID object."""
+    return value if isinstance(value, UUID) else UUID(str(value))
 
 
 def _required_text(value, label, maximum):
@@ -153,8 +159,11 @@ def _apply_financial(txn_type, from_account, to_account, amount, key=None):
                     "WHERE account_id IN (%s, %s) ORDER BY account_id FOR UPDATE",
                     (from_account, to_account),
                 )
+                # Rows come back with UUID objects; normalize the lookups so
+                # they match regardless of the caller's id type.
+                from_id, to_id = _uuid(from_account), _uuid(to_account)
                 accounts = {row["account_id"]: row for row in cur.fetchall()}
-                source_row, destination_row = accounts.get(from_account), accounts.get(to_account)
+                source_row, destination_row = accounts.get(from_id), accounts.get(to_id)
                 if source_row is None or destination_row is None:
                     raise BankingError("source or destination account does not exist")
                 if source_row["status"] != "ACTIVE" or destination_row["status"] != "ACTIVE":
@@ -227,6 +236,11 @@ def transaction_history(account_id, limit=20):
 
     def operation(conn):
         with conn.cursor() as cur:
+            cur.execute(
+                "SELECT 1 FROM accounts WHERE account_id = %s", (account_id,)
+            )
+            if cur.fetchone() is None:
+                raise BankingError("account not found")
             cur.execute(
                 "SELECT le.txn_id AS transaction_id, le.direction, le.amount, "
                 "le.balance_after, le.created_at, t.txn_type, t.status, "
