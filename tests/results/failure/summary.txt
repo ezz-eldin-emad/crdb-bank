@@ -1,0 +1,30 @@
+Node-failure test — 2026-12-20T23:56:17+00:00 (UTC), node stopped: cockroach2
+Workload: continuous, 4 workers, 4 accounts (initial 1000 each)
+Outcomes: 345 operations, 345 succeeded, 0 failed
+  transfer 115/115 succeeded
+  deposit  115/115 succeeded
+  withdraw 115/115 succeeded
+Retry messages in CLI stderr: 4
+
+Timeline (UTC):
+  2026-12-20T23:56:19.289+00:00  load started (4 workers)
+  2026-12-20T23:56:27.290+00:00  stopping cockroach2: docker compose stop cockroach2
+  2026-12-20T23:56:31.291+00:00  cockroach2 stopped
+  2026-12-20T23:56:37.665+00:00  captured node status and SHOW RANGES while node is stopped
+  2026-12-20T23:56:43.666+00:00  starting cockroach2: docker compose start cockroach2
+  2026-12-20T23:56:44.094+00:00  cockroach2 start command returned; waiting for it to become live
+  2026-12-20T23:56:46.895+00:00  all three nodes are live and available again
+  2026-12-20T23:56:51.118+00:00  load stopped
+
+Interruption while node was down:
+  operations overlapping down window: 217 (217 succeeded, 0 failed)
+  max latency in down window: 1.85s
+  overall max latency: 1.85s (op 198 transfer, ok=True)
+  recovery (stop command -> all 3 nodes live): 19.6s
+
+Correctness checks:
+  [PASS] all operations accounted for — 345 attempted = 345 succeeded + 0 failed
+  [PASS] every successful operation has its transaction row; failed operations left none — missing=0, failed_but_committed=0, txn_id_mismatch=0
+  [PASS] ledger entries match transaction type (2 for transfer, 1 for deposit/withdrawal) — 345 / 345 transactions correct
+  [PASS] each account balance equals its ledger net and is non-negative — 1095b236: balance=1144.0000, ledger=1144.0000, 1a4f7de7: balance=919.0000, ledger=919.0000, 9486edf6: balance=1059.0000, ledger=1059.0000, 8296c848: balance=801.0000, ledger=801.0000
+  [PASS] total balance = initial + successful deposits - successful withdrawals — actual=3923.0000, expected=3923 (initial=4000, deposits=1367, withdrawals=1444)

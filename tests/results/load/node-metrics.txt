@@ -1,0 +1,5 @@
+Per-node counters from DB Console /_status/vars (before load -> after load):
+
+cockroach1 (node_id=1): raft_commandsapplied 7966 -> 8736 (+770)
+cockroach2 (node_id=3): raft_commandsapplied 6202 -> 6972 (+770)
+cockroach3 (node_id=2): raft_commandsapplied 6048 -> 6818 (+770)

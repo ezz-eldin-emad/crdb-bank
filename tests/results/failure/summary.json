@@ -1,0 +1,117 @@
+{
+  "run": "node-failure",
+  "started_at": "2026-12-20T23:56:17+00:00",
+  "ended_at": "2026-12-20T23:56:51+00:00",
+  "node_stopped": "cockroach2",
+  "workers": 4,
+  "accounts": [
+    "1095b236-c368-4f07-9b2f-0d24bd38e3f8",
+    "1a4f7de7-3722-43d8-8a2f-7994accafb73",
+    "9486edf6-86ad-4572-b253-e7b533366dcb",
+    "8296c848-6e80-4d96-9c4d-fc95ccf642de"
+  ],
+  "customer_id": "4428511e-5eb6-42f1-a933-e40fb9fe2a76",
+  "initial_deposit_per_account": "1000",
+  "events": [
+    {
+      "time": "2026-12-20T23:56:19.289+00:00",
+      "event": "load started (4 workers)"
+    },
+    {
+      "time": "2026-12-20T23:56:27.290+00:00",
+      "event": "stopping cockroach2: docker compose stop cockroach2"
+    },
+    {
+      "time": "2026-12-20T23:56:31.291+00:00",
+      "event": "cockroach2 stopped"
+    },
+    {
+      "time": "2026-12-20T23:56:37.665+00:00",
+      "event": "captured node status and SHOW RANGES while node is stopped"
+    },
+    {
+      "time": "2026-12-20T23:56:43.666+00:00",
+      "event": "starting cockroach2: docker compose start cockroach2"
+    },
+    {
+      "time": "2026-12-20T23:56:44.094+00:00",
+      "event": "cockroach2 start command returned; waiting for it to become live"
+    },
+    {
+      "time": "2026-12-20T23:56:46.895+00:00",
+      "event": "all three nodes are live and available again"
+    },
+    {
+      "time": "2026-12-20T23:56:51.118+00:00",
+      "event": "load stopped"
+    }
+  ],
+  "outcomes": {
+    "total": 345,
+    "succeeded": 345,
+    "failed": 0,
+    "by_type": {
+      "transfer": {
+        "total": 115,
+        "succeeded": 115,
+        "failed": 0
+      },
+      "deposit": {
+        "total": 115,
+        "succeeded": 115,
+        "failed": 0
+      },
+      "withdraw": {
+        "total": 115,
+        "succeeded": 115,
+        "failed": 0
+      }
+    }
+  },
+  "interruption": {
+    "node_down_window_start": "2026-12-20T23:56:27.290+00:00",
+    "node_recovered_at": "2026-12-20T23:56:46.895+00:00",
+    "recovery_seconds_from_stop_command": 19.6,
+    "operations_overlapping_down_window": 217,
+    "down_window_succeeded": 217,
+    "down_window_failed": 0,
+    "down_window_max_latency_s": 1.848,
+    "overall_max_latency_s": 1.848,
+    "longest_operation": {
+      "index": 198,
+      "type": "transfer",
+      "started": "2026-12-20T23:56:37.138+00:00",
+      "elapsed_s": 1.848,
+      "ok": true
+    },
+    "failed_operations": [],
+    "retry_messages": 4
+  },
+  "checks": [
+    {
+      "check": "all operations accounted for",
+      "pass": true,
+      "detail": "345 attempted = 345 succeeded + 0 failed"
+    },
+    {
+      "check": "every successful operation has its transaction row; failed operations left none",
+      "pass": true,
+      "detail": "missing=0, failed_but_committed=0, txn_id_mismatch=0"
+    },
+    {
+      "check": "ledger entries match transaction type (2 for transfer, 1 for deposit/withdrawal)",
+      "pass": true,
+      "detail": "345 / 345 transactions correct"
+    },
+    {
+      "check": "each account balance equals its ledger net and is non-negative",
+      "pass": true,
+      "detail": "1095b236: balance=1144.0000, ledger=1144.0000, 1a4f7de7: balance=919.0000, ledger=919.0000, 9486edf6: balance=1059.0000, ledger=1059.0000, 8296c848: balance=801.0000, ledger=801.0000"
+    },
+    {
+      "check": "total balance = initial + successful deposits - successful withdrawals",
+      "pass": true,
+      "detail": "actual=3923.0000, expected=3923 (initial=4000, deposits=1367, withdrawals=1444)"
+    }
+  ]
+}

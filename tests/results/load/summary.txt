@@ -1,0 +1,21 @@
+Concurrent load test — 2026-12-20T23:55:07+00:00
+Workload: 80 operations, 4 workers, 4 accounts (initial 1000 each)
+Outcomes: 80 succeeded, 0 failed
+  transfer 27/27 succeeded
+  deposit  27/27 succeeded
+  withdraw 26/26 succeeded
+Latency: min=0.30s avg=0.43s max=2.21s
+Retry messages in CLI stderr: 3
+
+Correctness checks:
+  [PASS] all operations accounted for — 80 requested = 80 succeeded + 0 failed
+  [PASS] every successful operation has its transaction row; failed operations left none — missing=0, failed_but_committed=0, txn_id_mismatch=0
+  [PASS] ledger entries match transaction type (2 for transfer, 1 for deposit/withdrawal) — 80 / 80 transactions correct
+  [PASS] each account balance equals its ledger net and is non-negative — 2f1a5247: balance=1071.0000, ledger=1071.0000, 672e113d: balance=999.0000, ledger=999.0000, 3375d7fe: balance=939.0000, ledger=939.0000, 943e9594: balance=1031.0000, ledger=1031.0000
+  [PASS] total balance = initial + successful deposits - successful withdrawals — actual=4040.0000, expected=4040 (initial=4000, deposits=340, withdrawals=300)
+
+Per-node counters from DB Console /_status/vars (before load -> after load):
+
+cockroach1 (node_id=1): raft_commandsapplied 7966 -> 8736 (+770)
+cockroach2 (node_id=3): raft_commandsapplied 6202 -> 6972 (+770)
+cockroach3 (node_id=2): raft_commandsapplied 6048 -> 6818 (+770)
