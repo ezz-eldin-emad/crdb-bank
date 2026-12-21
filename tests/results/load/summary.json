@@ -1,0 +1,85 @@
+{
+  "run": "concurrent-load",
+  "started_at": "2026-12-20T23:55:07+00:00",
+  "workers": 4,
+  "operations": 80,
+  "accounts": [
+    "2f1a5247-c394-49f8-8686-8dac743251be",
+    "672e113d-015a-46a9-ba69-e807f1784995",
+    "3375d7fe-cc24-49e9-9f49-ace4f51e83fa",
+    "943e9594-4c77-4155-aa45-d6fad38e1918"
+  ],
+  "customer_id": "a4dc196a-12c8-4d64-a526-ab7e2f052da9",
+  "initial_deposit_per_account": "1000",
+  "outcomes": {
+    "succeeded": 80,
+    "failed": 0,
+    "by_type": {
+      "transfer": {
+        "total": 27,
+        "succeeded": 27,
+        "failed": 0
+      },
+      "deposit": {
+        "total": 27,
+        "succeeded": 27,
+        "failed": 0
+      },
+      "withdraw": {
+        "total": 26,
+        "succeeded": 26,
+        "failed": 0
+      }
+    }
+  },
+  "latency_seconds": {
+    "min": 0.299,
+    "avg": 0.425,
+    "max": 2.207
+  },
+  "retry_messages": 3,
+  "utilization": {
+    "raft_commandsapplied_before": {
+      "cockroach1": 7966,
+      "cockroach2": 6202,
+      "cockroach3": 6048
+    },
+    "raft_commandsapplied_after": {
+      "cockroach1": 8736,
+      "cockroach2": 6972,
+      "cockroach3": 6818
+    },
+    "raft_commandsapplied_delta": {
+      "cockroach1": 770,
+      "cockroach2": 770,
+      "cockroach3": 770
+    }
+  },
+  "checks": [
+    {
+      "check": "all operations accounted for",
+      "pass": true,
+      "detail": "80 requested = 80 succeeded + 0 failed"
+    },
+    {
+      "check": "every successful operation has its transaction row; failed operations left none",
+      "pass": true,
+      "detail": "missing=0, failed_but_committed=0, txn_id_mismatch=0"
+    },
+    {
+      "check": "ledger entries match transaction type (2 for transfer, 1 for deposit/withdrawal)",
+      "pass": true,
+      "detail": "80 / 80 transactions correct"
+    },
+    {
+      "check": "each account balance equals its ledger net and is non-negative",
+      "pass": true,
+      "detail": "2f1a5247: balance=1071.0000, ledger=1071.0000, 672e113d: balance=999.0000, ledger=999.0000, 3375d7fe: balance=939.0000, ledger=939.0000, 943e9594: balance=1031.0000, ledger=1031.0000"
+    },
+    {
+      "check": "total balance = initial + successful deposits - successful withdrawals",
+      "pass": true,
+      "detail": "actual=4040.0000, expected=4040 (initial=4000, deposits=340, withdrawals=300)"
+    }
+  ]
+}

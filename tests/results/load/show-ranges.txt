@@ -1,0 +1,5 @@
+table_name	start_key	end_key	range_id	range_size_mb	lease_holder	lease_holder_locality	replicas	replica_localities	voting_replicas	non_voting_replicas
+accounts	NULL	NULL	65	0.0092880000000000000000	1		{1,2,3}	"{"""","""",""""}"	{1,2,3}	{}
+customers	NULL	NULL	64	0.00043000000000000000000	1		{1,2,3}	"{"""","""",""""}"	{1,2,3}	{}
+ledger_entries	NULL	NULL	67	0.032715000000000000000	1		{1,2,3}	"{"""","""",""""}"	{1,2,3}	{}
+transactions	NULL	NULL	66	0.024919000000000000000	3		{1,2,3}	"{"""","""",""""}"	{1,2,3}	{}

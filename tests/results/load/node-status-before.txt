@@ -1,0 +1,4 @@
+id	address	sql_address	build	started_at	updated_at	locality	is_available	is_live	replicas_leaders	replicas_leaseholders	ranges	ranges_unavailable	ranges_underreplicated	live_bytes	key_bytes	value_bytes	range_key_bytes	range_value_bytes	intent_bytes	system_bytes	gossiped_replicas	is_decommissioning	membership	is_draining
+1	cockroach1:26257	cockroach1:26257	v23.1.30	2026-12-20 23:52:32.299801 +0000 UTC	2026-12-20 23:55:08.320784 +0000 UTC		true	true	28	28	67	0	0	4328814	571660	4155910	0	0	0	36332	67	false	active	false
+2	cockroach3:26257	cockroach3:26257	v23.1.30	2026-12-20 23:52:32.950673 +0000 UTC	2026-12-20 23:55:08.98535 +0000 UTC		true	true	19	19	67	0	0	4328814	571684	4155954	0	0	0	36332	67	false	active	false
+3	cockroach2:26257	cockroach2:26257	v23.1.30	2026-12-20 23:52:33.183878 +0000 UTC	2026-12-20 23:55:09.210147 +0000 UTC		true	true	20	20	67	0	0	4328814	571696	4155977	0	0	0	36332	67	false	active	false
