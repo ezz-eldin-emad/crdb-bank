@@ -126,9 +126,9 @@ cockroach2`.
 
 | Interruption measure | Value |
 |---|---|
-| Operations overlapping the node-down window | 217 (217 succeeded, 0 failed) |
+| Operations overlapping the stop-and-recovery window | 217 (217 succeeded, 0 failed) |
 | Failed operations | 0 |
-| Max latency during node-down window | 1.85 s |
+| Max latency during the stop-and-recovery window | 1.85 s |
 | Overall max latency | 1.85 s (op 198, transfer) |
 | Retry messages in CLI stderr | 4 (all `SerializationFailure`, attempt 1) |
 | Recovery, stop command issued → all 3 nodes live | 19.6 s (includes the 12 s the node was deliberately kept down) |
@@ -136,7 +136,10 @@ cockroach2`.
 The application continued serving operations while `cockroach2` was stopped:
 no operation failed; the only visible interruption was slower completion for
 contended operations (max 1.85 s vs 0.30–0.43 s normally) and 4 internal
-retries. Operation timeline: `tests/results/failure/operations.txt`.
+retries. The count above covers operations overlapping from the stop command
+until all three nodes were live again, so it includes the stop and recovery
+periods as well as the interval when `cockroach2` was fully stopped.
+Operation timeline: `tests/results/failure/operations.txt`.
 
 ### Node state while cockroach2 was stopped
 

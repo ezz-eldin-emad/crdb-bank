@@ -384,7 +384,10 @@ def main():
             "failed": sum(1 for r in of_kind if not r["ok"]),
         }
 
-    # operations that overlap the node-down window [stop_issued, recovered_at]
+    # operations overlapping the stop-and-recovery window
+    # [stop_issued, recovered_at]: this is intentionally wider than the
+    # exact interval where the node was stopped, because it also covers
+    # the stop command and the wait until every node is live again.
     down_ops = []
     for rec in records:
         rec_start = datetime.fromisoformat(rec["started"])
@@ -448,13 +451,13 @@ def main():
             "by_type": by_type,
         },
         "interruption": {
-            "node_down_window_start": stop_issued.isoformat(timespec="milliseconds"),
+            "stop_and_recovery_window_start": stop_issued.isoformat(timespec="milliseconds"),
             "node_recovered_at": recovered_at.isoformat(timespec="milliseconds"),
-            "recovery_seconds_from_stop_command": recovery_seconds,
-            "operations_overlapping_down_window": len(down_ops),
-            "down_window_succeeded": len(down_ok),
-            "down_window_failed": len(down_failed),
-            "down_window_max_latency_s": max(down_elapsed) if down_elapsed else None,
+            "stop_and_recovery_window_seconds": recovery_seconds,
+            "operations_overlapping_stop_and_recovery_window": len(down_ops),
+            "stop_and_recovery_window_succeeded": len(down_ok),
+            "stop_and_recovery_window_failed": len(down_failed),
+            "stop_and_recovery_window_max_latency_s": max(down_elapsed) if down_elapsed else None,
             "overall_max_latency_s": longest["elapsed_s"] if longest else None,
             "longest_operation": {
                 "index": longest["index"], "type": longest["type"],
@@ -491,10 +494,10 @@ def main():
         summary_lines.append(f"  {e['time']}  {e['event']}")
     summary_lines += [
         "",
-        "Interruption while node was down:",
-        f"  operations overlapping down window: {len(down_ops)} "
+        "Interruption during the stop-and-recovery window:",
+        f"  operations overlapping stop-and-recovery window: {len(down_ops)} "
         f"({len(down_ok)} succeeded, {len(down_failed)} failed)",
-        f"  max latency in down window: {max(down_elapsed) if down_elapsed else 0:.2f}s",
+        f"  max latency in stop-and-recovery window: {max(down_elapsed) if down_elapsed else 0:.2f}s",
         f"  overall max latency: {longest['elapsed_s']:.2f}s "
         f"(op {longest['index']} {longest['type']}, ok={longest['ok']})" if longest else "",
         f"  recovery (stop command -> all 3 nodes live): {recovery_seconds}s",

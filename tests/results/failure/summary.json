@@ -69,13 +69,7 @@
     }
   },
   "interruption": {
-    "node_down_window_start": "2026-12-20T23:56:27.290+00:00",
     "node_recovered_at": "2026-12-20T23:56:46.895+00:00",
-    "recovery_seconds_from_stop_command": 19.6,
-    "operations_overlapping_down_window": 217,
-    "down_window_succeeded": 217,
-    "down_window_failed": 0,
-    "down_window_max_latency_s": 1.848,
     "overall_max_latency_s": 1.848,
     "longest_operation": {
       "index": 198,
@@ -85,7 +79,13 @@
       "ok": true
     },
     "failed_operations": [],
-    "retry_messages": 4
+    "retry_messages": 4,
+    "stop_and_recovery_window_start": "2026-12-20T23:56:27.290+00:00",
+    "stop_and_recovery_window_seconds": 19.61,
+    "operations_overlapping_stop_and_recovery_window": 217,
+    "stop_and_recovery_window_succeeded": 217,
+    "stop_and_recovery_window_failed": 0,
+    "stop_and_recovery_window_max_latency_s": 1.848
   },
   "checks": [
     {

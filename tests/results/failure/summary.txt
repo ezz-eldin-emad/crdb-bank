@@ -16,11 +16,11 @@ Timeline (UTC):
   2026-12-20T23:56:46.895+00:00  all three nodes are live and available again
   2026-12-20T23:56:51.118+00:00  load stopped
 
-Interruption while node was down:
-  operations overlapping down window: 217 (217 succeeded, 0 failed)
-  max latency in down window: 1.85s
+Interruption during the stop-and-recovery window:
+  operations overlapping stop-and-recovery window: 217 (217 succeeded, 0 failed)
+  max latency in stop-and-recovery window: 1.85s
   overall max latency: 1.85s (op 198 transfer, ok=True)
-  recovery (stop command -> all 3 nodes live): 19.6s
+  recovery (stop command -> all 3 nodes live): 19.61s
 
 Correctness checks:
   [PASS] all operations accounted for — 345 attempted = 345 succeeded + 0 failed
